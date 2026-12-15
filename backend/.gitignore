@@ -13,3 +13,14 @@ wheels/
 .vscode/*
 .idea
 .DS_Store
+
+# Local configuration and data
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
