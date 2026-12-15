@@ -87,9 +87,6 @@ function WeatherDetails({ weather }: { weather: Weather }) {
             <dd className="text-lg font-semibold text-orange-800">
               {formatTemperature(weather.feels_like)}
             </dd>
-            <dd className="text-sm text-orange-600">
-              {formatTemperature(weather.temp_min)} – {formatTemperature(weather.temp_max)}
-            </dd>
           </div>
         </dl>
       </section>
