@@ -15,3 +15,21 @@ export function formatTemperature(celsius: number): string {
 export function formatVisibility(meters: number | null): string {
   return meters === null ? "–" : `${(meters / 1000).toFixed(1)} km`;
 }
+
+/**
+ * "Today" or a short weekday with the day of month, e.g. "Wed 16", for a "YYYY-MM-DD" date.
+ * The date is already the City's local day, so it is formatted as-is, never shifted into the
+ * viewer's timezone.
+ */
+export function formatDayLabel(isoDate: string, isToday: boolean): string {
+  if (isToday) return "Today";
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export function formatProbability(probability: number): string {
+  return `${Math.round(probability * 100)}%`;
+}

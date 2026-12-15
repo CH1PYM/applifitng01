@@ -35,18 +35,19 @@ New tests fake OpenWeather through the fakes and recorded payloads in `tests/con
 | Task | Command |
 | --- | --- |
 | Install deps | `pnpm install --frozen-lockfile` |
-| Dev server (http://localhost:5173, proxies `/api` → `:8000`) | `pnpm dev` |
+| Dev server (http://localhost:5173, proxies `/api` → `API_PROXY_TARGET`, default `:8000`) | `pnpm dev` |
+| Tests (Vitest + Testing Library, jsdom) | `pnpm test` |
 | Lint (ESLint) | `pnpm lint` |
-| Type check | `pnpm exec tsc -b` |
-| Production build (type check + bundle) | `pnpm build` |
+| Type check | `pnpm typecheck` |
+| Production build | `pnpm build` |
 
-No test runner is configured yet. If you add one (Vitest + Testing Library fits the Vite stack), add a `test` script and update this table.
+Requires **Node 22** (`.nvmrc`) with pnpm 9 (pinned via `packageManager`, served by corepack). If `pnpm` crashes with `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`, the active Node is too old: `nvm use 22`.
 
-Requires **Node 22** with pnpm 9 (pinned via `packageManager`, served by corepack). If `pnpm` crashes with `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`, the active Node is too old: `nvm use 22`.
+Tests mock `fetch` per test; `src/test/setup.ts` shims the modal `<dialog>` API that jsdom lacks.
 
 ### Done = green
 
-Before declaring a change done, run for every subproject you touched: backend `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy`; frontend `pnpm lint` and `pnpm build`. Report the result.
+Before declaring a change done, run for every subproject you touched: backend `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy`; frontend `pnpm test`, `pnpm lint` and `pnpm build`. Report the result.
 
 ## Agent skills
 

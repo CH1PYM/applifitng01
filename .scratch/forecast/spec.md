@@ -31,4 +31,4 @@ Errors are RFC 9457 `application/problem+json`: `404 /problems/city-not-recognis
 ## Issues
 
 - `issues/01-forecast-backend.md`: done
-- `issues/02-forecast-frontend.md`: next
+- `issues/02-forecast-frontend.md`: done

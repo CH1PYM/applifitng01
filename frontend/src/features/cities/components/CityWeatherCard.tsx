@@ -1,4 +1,5 @@
 import {
+  CalendarDaysIcon,
   DropletsIcon,
   EyeIcon,
   GaugeIcon,
@@ -7,13 +8,16 @@ import {
   ThermometerIcon,
   WindIcon,
 } from "lucide-react";
+import { useState } from "react";
 import { formatLocalTime, formatTemperature, formatVisibility } from "../../../lib/format";
+import { ForecastDialog } from "../../forecast/components/ForecastDialog";
 import type { CityWithWeather, Weather } from "../types";
 import { StatTile } from "./StatTile";
 
 export function CityWeatherCard({ city }: { city: CityWithWeather }) {
   const headingId = `city-${city.id}-name`;
   const { weather } = city;
+  const [forecastOpen, setForecastOpen] = useState(false);
 
   return (
     <article
@@ -40,6 +44,23 @@ export function CityWeatherCard({ city }: { city: CityWithWeather }) {
         <WeatherDetails weather={weather} />
       ) : (
         <p className="p-6 text-gray-600">Weather for {city.name} is temporarily unavailable.</p>
+      )}
+
+      <footer className="px-6 pb-6">
+        <button
+          type="button"
+          onClick={() => setForecastOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={`5-day forecast for ${city.name}`}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 font-medium text-blue-800 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
+          5-day forecast
+        </button>
+      </footer>
+
+      {forecastOpen && (
+        <ForecastDialog owmId={city.owm_id} cityName={city.name} onClose={() => setForecastOpen(false)} />
       )}
     </article>
   );
