@@ -35,6 +35,7 @@ uv run mypy
 | Endpoint                         | What it does                                                          |
 | -------------------------------- | --------------------------------------------------------------------- |
 | `GET /api/weather?city=Prague,CZ` | Current weather for any city, saved or not                           |
+| `GET /api/forecast/{owm_id}`     | 5-day daily Forecast for a city by the provider's city id            |
 | `GET /api/cities`                | Saved cities with current weather (`weather: null` if it can't load) |
 | `POST /api/cities` 🔒            | Save a city; it is verified against OpenWeather first                 |
 | `DELETE /api/cities/{id}` 🔒     | Remove a saved city                                                   |
@@ -48,4 +49,5 @@ such as `/problems/city-not-recognised` (404), `/problems/city-already-saved` (4
 ## Layout
 
 Code is organised by feature (see `docs/adr/0001`): `weather/` (OpenWeather client, cache, service, router),
-`cities/` (repository, service, router), and `core/` for config, DB, auth and error handling.
+`forecast/` (5 day / 3 hour client, per-day summary, service, router), `cities/` (repository, service, router),
+and `core/` for config, DB, auth, caching and error handling.

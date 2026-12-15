@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 
 import httpx2 as httpx
@@ -107,22 +108,42 @@ class OpenWeatherClient:
         return await self._fetch({"id": owm_id}, describe=f"id {owm_id}")
 
     async def _fetch(self, query: dict[str, str | int], *, describe: str) -> CityWeather:
-        params = {**query, "appid": self._api_key, "units": "metric"}
-        try:
-            response = await self._http.get(self._url, params=params)
-        except httpx.HTTPError as exc:
-            # Never log the exception message: it contains the URL with the API key.
-            logger.warning("OpenWeather request for %s failed: %s", describe, type(exc).__name__)
-            raise WeatherProviderUnavailable("Could not reach the weather provider.") from None
+        return await fetch_from_openweather(
+            self._http,
+            self._url,
+            {**query, "appid": self._api_key, "units": "metric"},
+            describe=describe,
+            parse=parse_current_weather,
+        )
 
-        if response.status_code == 404:
-            raise CityNotRecognised(f"The weather provider does not recognise {describe}.")
-        if response.is_error:
-            logger.error("OpenWeather returned HTTP %s for %s", response.status_code, describe)
-            raise WeatherProviderUnavailable("The weather provider returned an error.")
 
-        try:
-            return parse_current_weather(response.json())
-        except (ValueError, ValidationError):
-            logger.exception("OpenWeather returned an unexpected payload for %s", describe)
-            raise WeatherProviderUnavailable("The weather provider returned an unexpected response.") from None
+async def fetch_from_openweather[T](
+    http: httpx.AsyncClient,
+    url: str,
+    params: dict[str, str | int],
+    *,
+    describe: str,
+    parse: Callable[[object], T],
+) -> T:
+    """GET an OpenWeather endpoint and map its failures onto our domain errors.
+
+    `describe` names the City in error messages and logs; `params` carries the API key.
+    """
+    try:
+        response = await http.get(url, params=params)
+    except httpx.HTTPError as exc:
+        # Never log the exception message: it contains the URL with the API key.
+        logger.warning("OpenWeather request for %s failed: %s", describe, type(exc).__name__)
+        raise WeatherProviderUnavailable("Could not reach the weather provider.") from None
+
+    if response.status_code == 404:
+        raise CityNotRecognised(f"The weather provider does not recognise {describe}.")
+    if response.is_error:
+        logger.error("OpenWeather returned HTTP %s for %s", response.status_code, describe)
+        raise WeatherProviderUnavailable("The weather provider returned an error.")
+
+    try:
+        return parse(response.json())
+    except (ValueError, ValidationError):
+        logger.exception("OpenWeather returned an unexpected payload for %s", describe)
+        raise WeatherProviderUnavailable("The weather provider returned an unexpected response.") from None

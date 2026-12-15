@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatLocalTime, formatTemperature, formatVisibility } from "./format";
+import {
+  formatDayLabel,
+  formatLocalTime,
+  formatProbability,
+  formatTemperature,
+  formatVisibility,
+} from "./format";
 
 describe("formatLocalTime", () => {
   it("keeps the city's own offset instead of converting to the viewer's timezone", () => {
@@ -22,5 +28,23 @@ describe("formatVisibility", () => {
   it("converts metres to kilometres and handles missing data", () => {
     expect(formatVisibility(10000)).toBe("10.0 km");
     expect(formatVisibility(null)).toBe("–");
+  });
+});
+
+describe("formatDayLabel", () => {
+  it("names the first day Today", () => {
+    expect(formatDayLabel("2026-12-15", true)).toBe("Today");
+  });
+
+  it("shows weekday and day of month without shifting into the viewer's timezone", () => {
+    expect(formatDayLabel("2026-12-16", false)).toBe("Wed 16");
+    expect(formatDayLabel("2026-12-20", false)).toBe("Sun 20");
+  });
+});
+
+describe("formatProbability", () => {
+  it("turns 0–1 into a whole percentage", () => {
+    expect(formatProbability(0.2)).toBe("20%");
+    expect(formatProbability(0.856)).toBe("86%");
   });
 });
